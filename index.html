@@ -225,7 +225,8 @@ const productDB = {
   ]
 };
 
-function filterCandidates(category, userData) {
+function filterCandidates(category, userData, topN) {
+  topN = topN || 5;
   let candidates = productDB[category].filter(p => {
     if (userData.avoid.length && !userData.avoid.includes("없음") && p.ingredients.some(ing => userData.avoid.includes(ing))) return false;
     return p.skinType.some(t => userData.skinType.includes(t));
@@ -236,9 +237,13 @@ function filterCandidates(category, userData) {
     const prefScore = p.ingredients.filter(ing => userData.pref.includes(ing)).length;
     return { ...p, score: concernScore * 2 + prefScore };
   });
-  const maxScore = Math.max(...candidates.map(c => c.score));
-  const topTied = candidates.filter(c => c.score === maxScore);
-  return topTied[Math.floor(Math.random() * topTied.length)];
+  // shuffle first so ties come out in random order, then stable-sort by score descending
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates.slice(0, topN);
 }
 
 function makePillGroup(container, items, opts) {
@@ -462,14 +467,31 @@ document.getElementById("nextBtn").onclick = () => {
   const grid = document.getElementById("productGrid");
   grid.innerHTML = "";
   Object.keys(catMeta).forEach(cat => {
-    const match = filterCandidates(cat, userData);
-    const card = document.createElement("div");
-    card.style.background = "#fff";
-    card.style.border = "0.5px solid #ddd";
-    card.style.borderRadius = "8px";
-    card.style.padding = "10px 12px";
-    card.innerHTML = '<p style="font-size:12px;color:#666;margin:0;">' + t(catMeta[cat]) + ' · $' + match.price + '</p><p style="font-size:14px;font-weight:600;margin:6px 0 2px;">' + match.brand + ' — ' + match.name + '</p><p style="font-size:12px;color:#666;margin:0;">' + match.ingredients.map(i => t(i)).join(", ") + '</p>';
-    grid.appendChild(card);
+    const matches = filterCandidates(cat, userData, 5);
+    const section = document.createElement("div");
+    const heading = document.createElement("p");
+    heading.style.fontSize = "13px";
+    heading.style.fontWeight = "600";
+    heading.style.color = "#993556";
+    heading.style.margin = "0 0 8px";
+    heading.textContent = t(catMeta[cat]);
+    section.appendChild(heading);
+    const list = document.createElement("div");
+    list.style.display = "flex";
+    list.style.flexDirection = "column";
+    list.style.gap = "8px";
+    list.style.marginBottom = "16px";
+    matches.forEach(match => {
+      const card = document.createElement("div");
+      card.style.background = "#fff";
+      card.style.border = "0.5px solid #ddd";
+      card.style.borderRadius = "8px";
+      card.style.padding = "10px 12px";
+      card.innerHTML = '<p style="font-size:12px;color:#666;margin:0;">$' + match.price + '</p><p style="font-size:14px;font-weight:600;margin:6px 0 2px;">' + match.brand + ' — ' + match.name + '</p><p style="font-size:12px;color:#666;margin:0;">' + match.ingredients.map(i => t(i)).join(", ") + '</p>';
+      list.appendChild(card);
+    });
+    section.appendChild(list);
+    grid.appendChild(section);
   });
   document.getElementById("resultCard").style.display = "block";
 };
