@@ -24,7 +24,6 @@
     <div class="seg" data-i="1" style="flex:1;height:100%;background:#eee;"></div>
     <div class="seg" data-i="2" style="flex:1;height:100%;background:#eee;"></div>
     <div class="seg" data-i="3" style="flex:1;height:100%;background:#eee;"></div>
-    <div class="seg" data-i="4" style="flex:1;height:100%;background:#eee;"></div>
   </div>
 </div>
 
@@ -32,7 +31,7 @@
 
 <div id="step0" class="step-panel" style="background:#fafafa;border:0.5px solid #ddd;border-radius:12px;padding:1.25rem;">
   <p style="font-weight:600;font-size:15px;margin:0 0 4px;" id="icon0">기본 정보</p>
-  <p style="font-size:13px;color:#666;margin:0 0 12px;">피부타입과 연령대를 선택해주세요.</p>
+  <p style="font-size:13px;color:#666;margin:0 0 12px;">피부타입과 연령대를 선택해주세요. (피부타입은 중복 선택 가능)</p>
   <label style="font-size:13px;color:#666;display:block;margin-bottom:6px;">피부타입</label>
   <div id="skinTypeGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;"></div>
   <label style="font-size:13px;color:#666;display:block;margin-bottom:6px;">연령대</label>
@@ -47,7 +46,7 @@
 
 <div id="step2" class="step-panel" style="display:none;background:#fafafa;border:0.5px solid #ddd;border-radius:12px;padding:1.25rem;">
   <p style="font-weight:600;font-size:15px;margin:0 0 4px;">성분 선호도</p>
-  <p style="font-size:13px;color:#666;margin:0 0 12px;">선호하는 성분과 피하고 싶은 성분을 각각 골라주세요.</p>
+  <p style="font-size:13px;color:#666;margin:0 0 12px;">선호하는 성분과 피하고 싶은 성분을 각각 골라주세요. (중복 선택 가능)</p>
   <label style="font-size:13px;color:#666;display:block;margin-bottom:6px;">선호 성분</label>
   <div id="prefGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px;"></div>
   <div id="prefInfo" style="font-size:12px;color:#666;background:#f0f0f0;border-radius:8px;padding:8px 10px;margin-bottom:14px;"></div>
@@ -62,11 +61,6 @@
   <div id="budgetGrid" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
   <label style="font-size:13px;color:#666;display:block;margin-bottom:6px;">루틴 스타일</label>
   <div id="routineGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"></div>
-</div>
-
-<div id="step4" class="step-panel" style="display:none;background:#fafafa;border:0.5px solid #ddd;border-radius:12px;padding:1.25rem;">
-  <p style="font-weight:600;font-size:15px;margin:0 0 4px;">결과 출력 옵션</p>
-  <div id="outputOpts" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;"></div>
 </div>
 
 <div style="display:flex;gap:8px;">
@@ -86,7 +80,7 @@
 </div>
 
 <script>
-const stepColors = ["#D4537E", "#DA6D8F", "#E086A0", "#E6A0B1", "#ED93B1"];
+const stepColors = ["#D4537E", "#DA6D8F", "#E086A0", "#E6A0B1"];
 
 const productDB = {
   cleanser: [
@@ -117,11 +111,15 @@ const productDB = {
 
 function filterCandidates(category, userData) {
   let candidates = productDB[category].filter(p => {
-    if (userData.avoid !== "없음" && p.ingredients.includes(userData.avoid)) return false;
-    return p.skinType.includes(userData.skinType);
+    if (userData.avoid.length && !userData.avoid.includes("없음") && p.ingredients.some(ing => userData.avoid.includes(ing))) return false;
+    return p.skinType.some(t => userData.skinType.includes(t));
   });
   if (candidates.length === 0) candidates = productDB[category];
-  candidates = candidates.map(p => ({ ...p, score: p.concerns.filter(c => userData.concerns.includes(c)).length }));
+  candidates = candidates.map(p => {
+    const concernScore = p.concerns.filter(c => userData.concerns.includes(c)).length;
+    const prefScore = p.ingredients.filter(ing => userData.pref.includes(ing)).length;
+    return { ...p, score: concernScore * 2 + prefScore };
+  });
   candidates.sort((a,b) => b.score - a.score);
   return candidates[0];
 }
@@ -161,7 +159,7 @@ function makePillGroup(container, items, opts) {
 
 const skinTypeState = makePillGroup(document.getElementById("skinTypeGrid"), [
   {label:"건성"},{label:"지성"},{label:"복합성"},{label:"민감성"},{label:"트러블성"},{label:"정상"}
-], {default:"건성"});
+], {multi:true, default:[]});
 
 const ageState = makePillGroup(document.getElementById("ageGrid"), [
   {label:"10대 후반"},{label:"20대"},{label:"30대"},{label:"40대"},{label:"50대+"}
@@ -185,13 +183,11 @@ const ingredientInfo = {
 
 const prefState = makePillGroup(document.getElementById("prefGrid"), [
   {label:"히알루론산"},{label:"나이아신아마이드"},{label:"센텔라"},{label:"레티놀"},{label:"비타민C"}
-], {default:"히알루론산", onSelect:(it)=>{ document.getElementById("prefInfo").textContent = ingredientInfo[it.label]; }});
-document.getElementById("prefInfo").textContent = ingredientInfo["히알루론산"];
+], {multi:true, default:[], onSelect:(it)=>{ document.getElementById("prefInfo").textContent = ingredientInfo[it.label]; }});
 
 const avoidState = makePillGroup(document.getElementById("avoidGrid"), [
   {label:"없음"},{label:"향료"},{label:"알코올"},{label:"실리콘"}
-], {default:"없음", onSelect:(it)=>{ document.getElementById("avoidInfo").textContent = ingredientInfo[it.label]; }});
-document.getElementById("avoidInfo").textContent = ingredientInfo["없음"];
+], {multi:true, default:[], onSelect:(it)=>{ document.getElementById("avoidInfo").textContent = ingredientInfo[it.label]; }});
 
 const budgetState = makePillGroup(document.getElementById("budgetGrid"), [
   {label:"~$100"},{label:"~$150"},{label:"~$200"},{label:"$200+"}
@@ -201,13 +197,9 @@ const routineState = makePillGroup(document.getElementById("routineGrid"), [
   {label:"미니멀"},{label:"풀케어"},{label:"여행용"}
 ], {default:"미니멀"});
 
-const outputState = makePillGroup(document.getElementById("outputOpts"), [
-  {label:"진단 카드만"},{label:"+쇼츠 대본"},{label:"+인스타 캡션"},{label:"+블로그 초안"}
-], {default:"진단 카드만"});
-
-const stepLabels = ["기본 정보","피부 고민","성분 선호도","예산 및 루틴","출력 옵션"];
+const stepLabels = ["기본 정보","피부 고민","성분 선호도","예산 및 루틴"];
 let currentStep = 0;
-const totalSteps = 5;
+const totalSteps = 4;
 
 function renderStep() {
   for (let i = 0; i < totalSteps; i++) document.getElementById("step"+i).style.display = i === currentStep ? "block" : "none";
@@ -229,13 +221,24 @@ document.getElementById("backBtn").onclick = () => { if (currentStep > 0) { curr
 const catMeta = { cleanser: "클렌저", toner: "토너", serum: "세럼", cream: "크림" };
 
 document.getElementById("nextBtn").onclick = () => {
+  if (currentStep === 0 && skinTypeState.selected.size === 0) {
+    document.getElementById("errMsg").textContent = "피부타입을 최소 1개 이상 선택해주세요.";
+    document.getElementById("errMsg").style.display = "block";
+    return;
+  }
   if (currentStep === 1 && concernState.selected.size === 0) {
+    document.getElementById("errMsg").textContent = "피부 고민을 최소 1개 이상 선택해주세요.";
     document.getElementById("errMsg").style.display = "block";
     return;
   }
   if (currentStep < totalSteps - 1) { currentStep++; renderStep(); return; }
-  const userData = { skinType: skinTypeState.selected, concerns: [...concernState.selected], avoid: avoidState.selected };
-  document.getElementById("summaryText").textContent = skinTypeState.selected + " 피부 (" + ageState.selected + "), " + userData.concerns.join(", ") + " 고민에 맞춘 결과예요.";
+  const userData = {
+    skinType: [...skinTypeState.selected],
+    concerns: [...concernState.selected],
+    pref: [...prefState.selected],
+    avoid: [...avoidState.selected]
+  };
+  document.getElementById("summaryText").textContent = userData.skinType.join("/") + " 피부 (" + ageState.selected + "), " + userData.concerns.join(", ") + " 고민에 맞춘 결과예요.";
   const grid = document.getElementById("productGrid");
   grid.innerHTML = "";
   Object.keys(catMeta).forEach(cat => {
