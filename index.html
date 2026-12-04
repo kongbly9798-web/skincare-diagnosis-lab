@@ -236,8 +236,9 @@ function filterCandidates(category, userData) {
     const prefScore = p.ingredients.filter(ing => userData.pref.includes(ing)).length;
     return { ...p, score: concernScore * 2 + prefScore };
   });
-  candidates.sort((a,b) => b.score - a.score);
-  return candidates[0];
+  const maxScore = Math.max(...candidates.map(c => c.score));
+  const topTied = candidates.filter(c => c.score === maxScore);
+  return topTied[Math.floor(Math.random() * topTied.length)];
 }
 
 function makePillGroup(container, items, opts) {
