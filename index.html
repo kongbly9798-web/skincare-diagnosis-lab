@@ -151,6 +151,21 @@ const dict = {
   "고농도는 건조·자극 유발 가능.": "High concentrations may cause dryness or irritation.",
   "모공을 막을 수 있다는 우려.": "May potentially clog pores.",
   "특별히 피하고 싶은 성분이 없으면 이대로 두세요.": "Leave as is if there's nothing specific you want to avoid.",
+  "피지 조절과 트러블 진정에 도움.": "Helps control oil and soothe breakouts.",
+  "깊은 보습과 피부 장벽 강화.": "Deep hydration and barrier support.",
+  "피부 결 정돈과 톤 개선에 도움.": "Helps refine texture and even out tone.",
+  "자극 진정과 피부 장벽 회복.": "Soothes irritation and repairs the skin barrier.",
+  "피지·노폐물 흡착, 모공 관리.": "Absorbs oil and impurities, helps manage pores.",
+  "탄력과 보습 지지.": "Supports elasticity and hydration.",
+  "트러블 진정과 붉은기 완화.": "Calms breakouts and reduces redness.",
+  "모공 속 노폐물 정리, 트러블 케어.": "Clears out pores and helps with breakouts.",
+  "피지 조절과 항산화 효과.": "Controls oil with antioxidant benefits.",
+  "결 정돈과 보습.": "Refines texture and hydrates.",
+  "재생과 보습, 트러블 흔적 케어.": "Supports renewal, hydration, and post-breakout marks.",
+  "피부 결 개선과 잡티 케어.": "Improves texture and helps with blemishes.",
+  "맞는 피부타입": "Matches your skin type",
+  "해당 고민": "Addresses",
+  "베스트 매치": "Best Match",
   "~$100": "~$100", "~$150": "~$150", "~$200": "~$200", "$200+": "$200+",
   "미니멀": "Minimal", "풀케어": "Full Care", "여행용": "Travel-size",
   "클렌저": "Cleanser", "토너": "Toner", "세럼": "Serum", "크림": "Cream",
@@ -404,6 +419,21 @@ const ingredientInfo = {
   "없음": "특별히 피하고 싶은 성분이 없으면 이대로 두세요."
 };
 
+const ingredientInfoFull = Object.assign({}, ingredientInfo, {
+  "티트리": "피지 조절과 트러블 진정에 도움.",
+  "시어버터": "깊은 보습과 피부 장벽 강화.",
+  "쌀뜨물": "피부 결 정돈과 톤 개선에 도움.",
+  "판테놀": "자극 진정과 피부 장벽 회복.",
+  "화산송이": "피지·노폐물 흡착, 모공 관리.",
+  "콜라겐": "탄력과 보습 지지.",
+  "약쑥": "트러블 진정과 붉은기 완화.",
+  "살리실산": "모공 속 노폐물 정리, 트러블 케어.",
+  "녹차": "피지 조절과 항산화 효과.",
+  "쌀겨": "결 정돈과 보습.",
+  "달팽이점액": "재생과 보습, 트러블 흔적 케어.",
+  "갈락토미세스": "피부 결 개선과 잡티 케어."
+});
+
 const prefState = makePillGroup(document.getElementById("prefGrid"), [
   {label:"히알루론산"},{label:"나이아신아마이드"},{label:"센텔라"},{label:"레티놀"},{label:"비타민C"}
 ], {multi:true, default:[], onSelect:(it)=>{ document.getElementById("prefInfo").textContent = t(ingredientInfo[it.label]); }});
@@ -481,13 +511,30 @@ document.getElementById("nextBtn").onclick = () => {
     list.style.flexDirection = "column";
     list.style.gap = "8px";
     list.style.marginBottom = "16px";
-    matches.forEach(match => {
+    matches.forEach((match, idx) => {
+      const matchedConcerns = match.concerns.filter(c => userData.concerns.includes(c));
+      const matchedSkin = match.skinType.filter(s => userData.skinType.includes(s));
       const card = document.createElement("div");
       card.style.background = "#fff";
-      card.style.border = "0.5px solid #ddd";
+      card.style.border = idx === 0 ? "1.5px solid #E6A0B1" : "0.5px solid #ddd";
       card.style.borderRadius = "8px";
       card.style.padding = "10px 12px";
-      card.innerHTML = '<p style="font-size:12px;color:#666;margin:0;">$' + match.price + '</p><p style="font-size:14px;font-weight:600;margin:6px 0 2px;">' + match.brand + ' — ' + match.name + '</p><p style="font-size:12px;color:#666;margin:0;">' + match.ingredients.map(i => t(i)).join(", ") + '</p>';
+      let html = "";
+      if (idx === 0) {
+        html += '<p style="font-size:11px;color:#993556;font-weight:700;margin:0 0 4px;">★ ' + t("베스트 매치") + '</p>';
+      }
+      html += '<p style="font-size:12px;color:#666;margin:0;">$' + match.price + '</p>';
+      html += '<p style="font-size:14px;font-weight:600;margin:6px 0 2px;">' + match.brand + ' — ' + match.name + '</p>';
+      html += '<p style="font-size:12px;color:#666;margin:0 0 6px;">';
+      html += match.ingredients.map(i => '<b>' + t(i) + '</b> — ' + t(ingredientInfoFull[i] || "")).join(" / ");
+      html += '</p>';
+      if (matchedSkin.length) {
+        html += '<p style="font-size:11px;color:#2a7d4f;margin:0 0 2px;">✓ ' + t("맞는 피부타입") + ': ' + matchedSkin.map(s => t(s)).join(", ") + '</p>';
+      }
+      if (matchedConcerns.length) {
+        html += '<p style="font-size:11px;color:#2a7d4f;margin:0;">✓ ' + t("해당 고민") + ': ' + matchedConcerns.map(c => t(c)).join(", ") + '</p>';
+      }
+      card.innerHTML = html;
       list.appendChild(card);
     });
     section.appendChild(list);
