@@ -32,6 +32,16 @@
 <div id="step0" class="step-panel" style="background:#fafafa;border:0.5px solid #ddd;border-radius:12px;padding:1.25rem;">
   <p style="font-weight:600;font-size:15px;margin:0 0 4px;" id="icon0">기본 정보</p>
   <p style="font-size:13px;color:#666;margin:0 0 12px;">피부타입과 연령대를 선택해주세요. (피부타입은 중복 선택 가능)</p>
+
+  <div style="background:#fff;border:1px dashed #E6A0B1;border-radius:10px;padding:12px;margin-bottom:14px;">
+    <label for="photoInput" style="display:flex;align-items:center;gap:8px;font-size:13px;color:#993556;font-weight:600;cursor:pointer;margin:0;">
+      📷 사진으로 피부타입 자동 분석 (선택)
+    </label>
+    <input type="file" id="photoInput" accept="image/*" style="margin-top:8px;font-size:12px;">
+    <p id="photoStatus" style="font-size:12px;color:#666;margin:8px 0 0;display:none;"></p>
+    <img id="photoPreview" style="display:none;max-width:120px;border-radius:8px;margin-top:8px;">
+  </div>
+
   <label style="font-size:13px;color:#666;display:block;margin-bottom:6px;">피부타입</label>
   <div id="skinTypeGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;"></div>
   <label style="font-size:13px;color:#666;display:block;margin-bottom:6px;">연령대</label>
@@ -154,6 +164,12 @@ function makePillGroup(container, items, opts) {
     applyStyle();
     container.appendChild(b);
   });
+  if (opts.multi) {
+    state.setSelected = (labels) => {
+      state.selected = new Set(labels.filter(l => buttons[l]));
+      items.forEach(o => buttons[o.label].apply());
+    };
+  }
   return state;
 }
 
@@ -168,6 +184,37 @@ const ageState = makePillGroup(document.getElementById("ageGrid"), [
 const concernState = makePillGroup(document.getElementById("concerns"), [
   {label:"모공"},{label:"트러블"},{label:"색소침착"},{label:"주름/탄력"},{label:"건조함/각질"},{label:"톤/붉은기"},{label:"다크서클"},{label:"유수분밸런스"}
 ], {multi:true, default:[]});
+
+document.getElementById("photoInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const status = document.getElementById("photoStatus");
+  const preview = document.getElementById("photoPreview");
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const dataUrl = reader.result;
+    preview.src = dataUrl;
+    preview.style.display = "block";
+    status.style.display = "block";
+    status.textContent = "AI가 피부 사진을 분석하고 있어요...";
+    const base64 = dataUrl.split(",")[1];
+    try {
+      const res = await fetch("/.netlify/functions/analyze-skin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: base64, mediaType: file.type || "image/jpeg" })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      if (data.skinType && data.skinType.length) skinTypeState.setSelected(data.skinType);
+      if (data.concerns && data.concerns.length) concernState.setSelected(data.concerns);
+      status.textContent = "분석 완료! 아래에서 결과를 확인하고 필요하면 직접 수정하세요.";
+    } catch (err) {
+      status.textContent = "분석에 실패했어요. 아래에서 직접 선택해주세요.";
+    }
+  };
+  reader.readAsDataURL(file);
+});
 
 const ingredientInfo = {
   "히알루론산": "피부 속 수분을 끌어당겨 붙잡아주는 보습 성분.",
