@@ -168,7 +168,11 @@ const dict = {
   "베스트 매치": "Best Match",
   "~$100": "~$100", "~$150": "~$150", "~$200": "~$200", "$200+": "$200+",
   "미니멀": "Minimal", "풀케어": "Full Care", "여행용": "Travel-size",
-  "클렌저": "Cleanser", "토너": "Toner", "세럼": "Serum", "크림": "Cream",
+  "클렌저": "Cleanser", "토너": "Toner", "세럼": "Serum", "크림": "Cream", "선크림": "Sunscreen",
+  "아침 루틴": "Morning Routine", "저녁 루틴": "Evening Routine",
+  "예상 총액": "Estimated Total", "예산 안에 맞췄어요": "Within your budget", "예산보다 살짝 높아요": "Slightly over your budget",
+  "다시 진단하기": "Start Over", "결과 복사하기": "Copy Results", "복사 완료!": "Copied!",
+  "여행 가실 땐 위 제품들을 여행용 미니 사이즈로 챙겨보세요.": "For travel, look for travel-size versions of these picks.",
   "피부 (": "skin ("
 };
 
@@ -237,15 +241,34 @@ const productDB = {
     {name:"1025 Dokdo Cream", brand:"Round Lab", ingredients:["센텔라"], price:18, skinType:["민감성","건성","정상"], concerns:["톤/붉은기","건조함/각질"]},
     {name:"No.5 Signature Peptide Firming Cream", brand:"Numbuzin", ingredients:["펩타이드"], price:27, skinType:["정상","복합성","건성"], concerns:["주름/탄력","유수분밸런스"]},
     {name:"Green Tea Seed Hydrating Cream", brand:"Innisfree", ingredients:["녹차"], price:16, skinType:["지성","복합성"], concerns:["유수분밸런스","모공"]}
+  ],
+  suncare: [
+    {name:"Daily Sunscreen SPF50+", brand:"Beauty of Joseon", ingredients:["쌀뜨물"], price:17, skinType:["건성","정상","복합성"], concerns:["톤/붉은기","건조함/각질"]},
+    {name:"Birch Juice Moisturizing Sun Serum SPF50+", brand:"SKIN1004", ingredients:["센텔라"], price:18, skinType:["트러블성","민감성"], concerns:["트러블","톤/붉은기"]},
+    {name:"Aqua Soothing Sunscreen SPF50+", brand:"Anua", ingredients:["병풀"], price:16, skinType:["민감성","건성"], concerns:["톤/붉은기","건조함/각질"]},
+    {name:"Daily UV Defense Sunscreen SPF50+", brand:"Round Lab", ingredients:["센텔라"], price:15, skinType:["민감성","건성","정상"], concerns:["톤/붉은기"]},
+    {name:"No Sebum Sun Gel SPF50+", brand:"Innisfree", ingredients:["녹차"], price:12, skinType:["지성","복합성","트러블성"], concerns:["유수분밸런스","모공"]},
+    {name:"Calming Sun Cream SPF50+", brand:"I'm From", ingredients:["약쑥"], price:22, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"]},
+    {name:"Collagen Glow Sun Cream SPF50+", brand:"Torriden", ingredients:["콜라겐"], price:20, skinType:["건성","정상"], concerns:["주름/탄력","건조함/각질"]},
+    {name:"Niacinamide Pore Sun Stick SPF50+", brand:"Round Lab", ingredients:["나이아신아마이드"], price:14, skinType:["지성","복합성"], concerns:["모공","유수분밸런스"]},
+    {name:"Vitamin Brightening Sunscreen SPF50+", brand:"COSRX", ingredients:["비타민C"], price:19, skinType:["복합성","정상","지성"], concerns:["색소침착","톤/붉은기"]},
+    {name:"Snail Mucin Sun Serum SPF50+", brand:"COSRX", ingredients:["달팽이점액"], price:21, skinType:["건성","트러블성","민감성"], concerns:["건조함/각질","트러블"]}
   ]
 };
 
+const budgetCaps = { "~$100": 15, "~$150": 20, "~$200": 25, "$200+": Infinity };
+
 function filterCandidates(category, userData, topN) {
   topN = topN || 5;
+  const cap = budgetCaps[userData.budget] !== undefined ? budgetCaps[userData.budget] : Infinity;
   let candidates = productDB[category].filter(p => {
     if (userData.avoid.length && !userData.avoid.includes("없음") && p.ingredients.some(ing => userData.avoid.includes(ing))) return false;
+    if (p.price > cap) return false;
     return p.skinType.some(t => userData.skinType.includes(t));
   });
+  if (candidates.length === 0) {
+    candidates = productDB[category].filter(p => p.price <= cap);
+  }
   if (candidates.length === 0) candidates = productDB[category];
   candidates = candidates.map(p => {
     const concernScore = p.concerns.filter(c => userData.concerns.includes(c)).length;
@@ -471,7 +494,12 @@ function renderStep() {
 
 document.getElementById("backBtn").onclick = () => { if (currentStep > 0) { currentStep--; renderStep(); } };
 
-const catMeta = { cleanser: "클렌저", toner: "토너", serum: "세럼", cream: "크림" };
+const catMeta = { cleanser: "클렌저", toner: "토너", serum: "세럼", cream: "크림", suncare: "선크림" };
+const routineCats = {
+  "미니멀": ["cleanser", "cream", "suncare"],
+  "풀케어": ["cleanser", "toner", "serum", "cream", "suncare"],
+  "여행용": ["cleanser", "cream", "suncare"]
+};
 
 document.getElementById("nextBtn").onclick = () => {
   if (currentStep === 0 && skinTypeState.selected.size === 0) {
@@ -489,15 +517,35 @@ document.getElementById("nextBtn").onclick = () => {
     skinType: [...skinTypeState.selected],
     concerns: [...concernState.selected],
     pref: [...prefState.selected],
-    avoid: [...avoidState.selected]
+    avoid: [...avoidState.selected],
+    budget: budgetState.selected,
+    routine: routineState.selected
   };
   document.getElementById("summaryText").textContent =
     userData.skinType.map(s => t(s)).join("/") + " " + t("피부 (") + t(ageState.selected) + "), " +
     userData.concerns.map(c => t(c)).join(", ") + (currentLang === "en" ? " concerns." : " 고민에 맞춘 결과예요.");
   const grid = document.getElementById("productGrid");
   grid.innerHTML = "";
-  Object.keys(catMeta).forEach(cat => {
+  const activeCats = routineCats[userData.routine] || Object.keys(catMeta);
+  let bestTotal = 0;
+  const orderLabels = [];
+  activeCats.forEach(cat => { orderLabels.push(t(catMeta[cat])); });
+  const amOrder = orderLabels.join(" → ");
+  const pmOrder = orderLabels.filter(l => l !== t("선크림")).join(" → ");
+  const orderNote = document.createElement("div");
+  orderNote.style.fontSize = "12px";
+  orderNote.style.color = "#666";
+  orderNote.style.background = "#f0f0f0";
+  orderNote.style.borderRadius = "8px";
+  orderNote.style.padding = "10px 12px";
+  orderNote.style.marginBottom = "14px";
+  orderNote.innerHTML =
+    "☀️ " + t("아침 루틴") + ": " + amOrder + "<br>🌙 " + t("저녁 루틴") + ": " + pmOrder +
+    (userData.routine === "여행용" ? "<br><br>✈️ " + t("여행 가실 땐 위 제품들을 여행용 미니 사이즈로 챙겨보세요.") : "");
+  grid.appendChild(orderNote);
+  activeCats.forEach(cat => {
     const matches = filterCandidates(cat, userData, 5);
+    bestTotal += matches[0] ? matches[0].price : 0;
     const section = document.createElement("div");
     const heading = document.createElement("p");
     heading.style.fontSize = "13px";
@@ -540,6 +588,53 @@ document.getElementById("nextBtn").onclick = () => {
     section.appendChild(list);
     grid.appendChild(section);
   });
+
+  const budgetCapTotal = budgetCaps[userData.budget];
+  const roughBudget = budgetCapTotal === Infinity ? null : Object.keys(catMeta).length * budgetCapTotal;
+  const totalNote = document.createElement("div");
+  totalNote.style.fontSize = "13px";
+  totalNote.style.fontWeight = "600";
+  totalNote.style.margin = "4px 0 16px";
+  totalNote.style.color = (roughBudget && bestTotal > roughBudget) ? "#c0392b" : "#2a7d4f";
+  totalNote.textContent = t("예상 총액") + ": $" + bestTotal +
+    (roughBudget ? " (" + (bestTotal > roughBudget ? t("예산보다 살짝 높아요") : t("예산 안에 맞췄어요")) + ")" : "");
+  grid.insertBefore(totalNote, grid.children[1] || null);
+
+  const actionRow = document.createElement("div");
+  actionRow.style.display = "flex";
+  actionRow.style.gap = "8px";
+  actionRow.style.marginTop = "8px";
+  const copyBtn = document.createElement("button");
+  copyBtn.style.flex = "1";
+  copyBtn.style.height = "40px";
+  copyBtn.style.fontSize = "13px";
+  copyBtn.textContent = t("결과 복사하기");
+  copyBtn.onclick = () => {
+    let text = document.getElementById("summaryText").textContent + "\n\n";
+    activeCats.forEach(cat => {
+      const m = filterCandidates(cat, userData, 1)[0];
+      if (m) text += t(catMeta[cat]) + ": " + m.brand + " — " + m.name + " ($" + m.price + ")\n";
+    });
+    navigator.clipboard.writeText(text).then(() => {
+      copyBtn.textContent = t("복사 완료!");
+      setTimeout(() => { copyBtn.textContent = t("결과 복사하기"); }, 1500);
+    }).catch(() => {});
+  };
+  const resetBtn = document.createElement("button");
+  resetBtn.style.flex = "1";
+  resetBtn.style.height = "40px";
+  resetBtn.style.fontSize = "13px";
+  resetBtn.textContent = t("다시 진단하기");
+  resetBtn.onclick = () => {
+    currentStep = 0;
+    document.getElementById("resultCard").style.display = "none";
+    renderStep();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  actionRow.appendChild(copyBtn);
+  actionRow.appendChild(resetBtn);
+  grid.appendChild(actionRow);
+
   document.getElementById("resultCard").style.display = "block";
 };
 
