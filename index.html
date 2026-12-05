@@ -141,7 +141,7 @@ const dict = {
   "시어버터": "Shea Butter", "쌀뜨물": "Rice Water", "판테놀": "Panthenol", "화산송이": "Volcanic Clay",
   "콜라겐": "Collagen", "약쑥": "Mugwort", "살리실산": "Salicylic Acid", "녹차": "Green Tea",
   "쌀겨": "Rice Bran", "달팽이점액": "Snail Mucin", "갈락토미세스": "Galactomyces", "펩타이드": "Peptide",
-  "티트리": "Tea Tree", "병풀": "Centella",
+  "티트리": "Tea Tree", "병풀": "Centella", "녹두": "Mung Bean", "흑미": "Black Rice", "알로에": "Aloe", "귀리": "Oat", "인삼": "Ginseng", "자연·클린 우선": "Prefer Natural/Clean", "자연·클린": "Natural/Clean", "자연·클린 우선: 식물 유래 성분 위주, 향료·알코올 등 자극 성분이 적은 제품을 먼저 보여줘요.": "Shows plant-based, low-irritant formulas (fewer fragrance/alcohol additives) first.",
   "피부 속 수분을 끌어당겨 붙잡아주는 보습 성분.": "A hydrating ingredient that draws in and holds moisture.",
   "모공 축소, 피지 조절, 미백에 두루 쓰이는 순한 만능 성분.": "A gentle, versatile ingredient for pore care, oil control, and brightening.",
   "병풀 추출. 진정·재생 효과.": "Centella asiatica extract. Soothing and skin-renewing.",
@@ -196,63 +196,79 @@ const stepColors = ["#D4537E", "#DA6D8F", "#E086A0", "#E6A0B1"];
 const productDB = {
   cleanser: [
     {name:"Green Plum Cleanser", brand:"Beauty of Joseon", ingredients:["나이아신아마이드"], price:16, skinType:["지성","복합성","트러블성"], concerns:["모공","트러블"]},
-    {name:"1025 Dokdo Cleanser", brand:"Round Lab", ingredients:["센텔라"], price:15, skinType:["민감성","건성","정상"], concerns:["톤/붉은기","건조함/각질"]},
+    {name:"1025 Dokdo Cleanser", brand:"Round Lab", ingredients:["센텔라"], price:15, skinType:["민감성","건성","정상"], concerns:["톤/붉은기","건조함/각질"], clean:true},
     {name:"Low pH Good Morning Gel Cleanser", brand:"COSRX", ingredients:["티트리"], price:12, skinType:["지성","트러블성"], concerns:["트러블","유수분밸런스"]},
     {name:"Heartleaf Cleansing Oil", brand:"Anua", ingredients:["병풀"], price:19, skinType:["건성","민감성","복합성"], concerns:["건조함/각질","톤/붉은기"]},
     {name:"Clean It Zero Cleansing Balm", brand:"Banila Co", ingredients:["시어버터"], price:24, skinType:["건성","민감성","복합성"], concerns:["건조함/각질","유수분밸런스"]},
-    {name:"Rice Water Bright Cleansing Foam", brand:"The Face Shop", ingredients:["쌀뜨물"], price:10, skinType:["복합성","정상"], concerns:["톤/붉은기","모공"]},
+    {name:"Rice Water Bright Cleansing Foam", brand:"The Face Shop", ingredients:["쌀뜨물"], price:10, skinType:["복합성","정상"], concerns:["톤/붉은기","모공"], clean:true},
     {name:"Soon Jung pH 5.5 Relief Cleansing Foam", brand:"Etude House", ingredients:["판테놀"], price:14, skinType:["민감성","건성"], concerns:["톤/붉은기","건조함/각질"]},
     {name:"Pore Clear Clay Cleansing Foam", brand:"Innisfree", ingredients:["화산송이"], price:11, skinType:["지성","트러블성"], concerns:["모공","유수분밸런스"]},
     {name:"Marine Collagen Gel Cleanser", brand:"Torriden", ingredients:["콜라겐"], price:17, skinType:["건성","정상"], concerns:["주름/탄력","건조함/각질"]},
-    {name:"Mugwort Cleansing Balm", brand:"I'm From", ingredients:["약쑥"], price:28, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"]}
+    {name:"Mugwort Cleansing Balm", brand:"I'm From", ingredients:["약쑥"], price:28, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"], clean:true},
+    {name:"Mung Bean pH-Balanced Cleansing Foam", brand:"Beplain", ingredients:["녹두"], price:14, skinType:["민감성","정상","건성","복합성"], concerns:["톤/붉은기","건조함/각질"], clean:true},
+    {name:"From Green Cleansing Oil", brand:"Purito Seoul", ingredients:["병풀","녹차"], price:15, skinType:["건성","정상","민감성"], concerns:["건조함/각질","모공"], clean:true},
   ],
   toner: [
-    {name:"Heartleaf 77% Soothing Toner", brand:"Anua", ingredients:["병풀"], price:22, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"]},
+    {name:"Heartleaf 77% Soothing Toner", brand:"Anua", ingredients:["병풀"], price:22, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"], clean:true},
     {name:"Hyaluronic Acid Toner", brand:"Isntree", ingredients:["히알루론산"], price:20, skinType:["건성","정상","복합성"], concerns:["건조함/각질"]},
-    {name:"Centella Toner Pad", brand:"SKIN1004", ingredients:["센텔라"], price:18, skinType:["트러블성","민감성"], concerns:["모공","트러블"]},
+    {name:"Centella Toner Pad", brand:"SKIN1004", ingredients:["센텔라"], price:18, skinType:["트러블성","민감성"], concerns:["모공","트러블"], clean:true},
     {name:"Niacinamide Toner", brand:"Round Lab", ingredients:["나이아신아마이드"], price:17, skinType:["지성","복합성"], concerns:["모공","유수분밸런스"]},
     {name:"Soon Jung pH 5.5 Relief Toner", brand:"Etude House", ingredients:["판테놀"], price:16, skinType:["민감성","건성"], concerns:["톤/붉은기","건조함/각질"]},
     {name:"Pore Tightening Toner", brand:"COSRX", ingredients:["살리실산"], price:19, skinType:["지성","트러블성"], concerns:["모공","트러블"]},
-    {name:"Green Tea Balancing Toner", brand:"Innisfree", ingredients:["녹차"], price:13, skinType:["지성","복합성"], concerns:["유수분밸런스","모공"]},
-    {name:"Rice Bran Toner", brand:"Skinfood", ingredients:["쌀겨"], price:12, skinType:["건성","정상"], concerns:["건조함/각질","톤/붉은기"]},
-    {name:"Mugwort Essence Toner", brand:"I'm From", ingredients:["약쑥"], price:28, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"]},
-    {name:"Marine Collagen Ampoule Toner", brand:"Torriden", ingredients:["콜라겐"], price:21, skinType:["건성","정상"], concerns:["주름/탄력","건조함/각질"]}
+    {name:"Green Tea Balancing Toner", brand:"Innisfree", ingredients:["녹차"], price:13, skinType:["지성","복합성"], concerns:["유수분밸런스","모공"], clean:true},
+    {name:"Rice Bran Toner", brand:"Skinfood", ingredients:["쌀겨"], price:12, skinType:["건성","정상"], concerns:["건조함/각질","톤/붉은기"], clean:true},
+    {name:"Mugwort Essence Toner", brand:"I'm From", ingredients:["약쑥"], price:28, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"], clean:true},
+    {name:"Marine Collagen Ampoule Toner", brand:"Torriden", ingredients:["콜라겐"], price:21, skinType:["건성","정상"], concerns:["주름/탄력","건조함/각질"]},
+    {name:"Essence Toner", brand:"Pyunkang Yul", ingredients:["히알루론산"], price:17, skinType:["민감성","건성","정상"], concerns:["건조함/각질","톤/붉은기"], clean:true},
+    {name:"Black Rice Hyaluronic Toner", brand:"Haruharu Wonder", ingredients:["흑미","히알루론산"], price:19, skinType:["건성","정상","복합성"], concerns:["건조함/각질","색소침착"], clean:true},
+    {name:"Aloe BHA Skin Toner", brand:"Benton", ingredients:["알로에","살리실산"], price:16, skinType:["지성","트러블성","복합성"], concerns:["모공","트러블"], clean:true},
+    {name:"Organic Flowers Original Toner", brand:"Whamisa", ingredients:["알로에","판테놀"], price:24, skinType:["민감성","건성","정상"], concerns:["톤/붉은기","건조함/각질"], clean:true},
   ],
   serum: [
-    {name:"Centella Ampoule", brand:"SKIN1004", ingredients:["센텔라"], price:21, skinType:["트러블성","민감성"], concerns:["트러블","색소침착"]},
+    {name:"Centella Ampoule", brand:"SKIN1004", ingredients:["센텔라"], price:21, skinType:["트러블성","민감성"], concerns:["트러블","색소침착"], clean:true},
     {name:"Vitamin C Serum", brand:"COSRX", ingredients:["비타민C"], price:18, skinType:["복합성","정상","지성"], concerns:["색소침착","톤/붉은기"]},
     {name:"Retinol Serum 0.1%", brand:"Some By Mi", ingredients:["레티놀"], price:23, skinType:["정상","복합성"], concerns:["주름/탄력","모공"]},
     {name:"Hyaluronic Acid Serum", brand:"Torriden", ingredients:["히알루론산"], price:20, skinType:["건성","민감성"], concerns:["건조함/각질","다크서클"]},
-    {name:"Mugwort Soothing Serum", brand:"I'm From", ingredients:["약쑥"], price:30, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"]},
+    {name:"Mugwort Soothing Serum", brand:"I'm From", ingredients:["약쑥"], price:30, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"], clean:true},
     {name:"Marine Collagen Ampoule", brand:"Torriden", ingredients:["콜라겐"], price:28, skinType:["건성","정상"], concerns:["주름/탄력","건조함/각질"]},
     {name:"Advanced Snail Mucin Power Essence", brand:"COSRX", ingredients:["달팽이점액"], price:17, skinType:["건성","트러블성","민감성"], concerns:["건조함/각질","트러블"]},
     {name:"Galactomyces Pure Vitamin C Serum", brand:"Isntree", ingredients:["비타민C","갈락토미세스"], price:22, skinType:["복합성","정상"], concerns:["색소침착","톤/붉은기"]},
     {name:"No.5 Signature Peptide Firming Ampoule", brand:"Numbuzin", ingredients:["펩타이드"], price:25, skinType:["정상","복합성","건성"], concerns:["주름/탄력","유수분밸런스"]},
-    {name:"AHA-BHA-PHA 30 Days Miracle Serum", brand:"Some By Mi", ingredients:["살리실산"], price:24, skinType:["지성","트러블성"], concerns:["트러블","모공"]}
+    {name:"AHA-BHA-PHA 30 Days Miracle Serum", brand:"Some By Mi", ingredients:["살리실산"], price:24, skinType:["지성","트러블성"], concerns:["트러블","모공"]},
+    {name:"Centella Unscented Serum", brand:"Purito Seoul", ingredients:["센텔라","판테놀"], price:19, skinType:["민감성","트러블성","정상"], concerns:["톤/붉은기","트러블"], clean:true},
+    {name:"Snail Bee High Content Essence", brand:"Benton", ingredients:["달팽이점액"], price:20, skinType:["건성","복합성","정상"], concerns:["건조함/각질","색소침착"], clean:true},
+    {name:"Glow Deep Serum Rice+Alpha-Arbutin", brand:"Beauty of Joseon", ingredients:["쌀뜨물"], price:17, skinType:["복합성","정상","건성"], concerns:["색소침착","톤/붉은기"], clean:true},
+    {name:"Calming Serum Green Tea+Panthenol", brand:"Beauty of Joseon", ingredients:["녹차","판테놀"], price:17, skinType:["지성","민감성","트러블성"], concerns:["트러블","톤/붉은기"], clean:true},
   ],
   cream: [
     {name:"Dive-In Cream", brand:"Torriden", ingredients:["히알루론산"], price:19, skinType:["건성","민감성"], concerns:["건조함/각질","유수분밸런스"]},
     {name:"No.3 Skin Softening Cream", brand:"Numbuzin", ingredients:["나이아신아마이드"], price:24, skinType:["복합성","지성"], concerns:["모공","유수분밸런스"]},
-    {name:"Centella Barrier Cream", brand:"Anua", ingredients:["센텔라"], price:22, skinType:["트러블성","민감성"], concerns:["트러블","톤/붉은기"]},
+    {name:"Centella Barrier Cream", brand:"Anua", ingredients:["센텔라"], price:22, skinType:["트러블성","민감성"], concerns:["트러블","톤/붉은기"], clean:true},
     {name:"Retinol Night Cream", brand:"Some By Mi", ingredients:["레티놀"], price:26, skinType:["정상","복합성"], concerns:["주름/탄력","다크서클"]},
     {name:"Advanced Snail 92 All-in-one Cream", brand:"COSRX", ingredients:["달팽이점액"], price:21, skinType:["건성","트러블성"], concerns:["건조함/각질","트러블"]},
-    {name:"Mugwort Calming Cream", brand:"I'm From", ingredients:["약쑥"], price:29, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"]},
+    {name:"Mugwort Calming Cream", brand:"I'm From", ingredients:["약쑥"], price:29, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"], clean:true},
     {name:"Marine Collagen Cream", brand:"Torriden", ingredients:["콜라겐"], price:24, skinType:["건성","정상"], concerns:["주름/탄력","건조함/각질"]},
-    {name:"1025 Dokdo Cream", brand:"Round Lab", ingredients:["센텔라"], price:18, skinType:["민감성","건성","정상"], concerns:["톤/붉은기","건조함/각질"]},
+    {name:"1025 Dokdo Cream", brand:"Round Lab", ingredients:["센텔라"], price:18, skinType:["민감성","건성","정상"], concerns:["톤/붉은기","건조함/각질"], clean:true},
     {name:"No.5 Signature Peptide Firming Cream", brand:"Numbuzin", ingredients:["펩타이드"], price:27, skinType:["정상","복합성","건성"], concerns:["주름/탄력","유수분밸런스"]},
-    {name:"Green Tea Seed Hydrating Cream", brand:"Innisfree", ingredients:["녹차"], price:16, skinType:["지성","복합성"], concerns:["유수분밸런스","모공"]}
+    {name:"Green Tea Seed Hydrating Cream", brand:"Innisfree", ingredients:["녹차"], price:16, skinType:["지성","복합성"], concerns:["유수분밸런스","모공"], clean:true},
+    {name:"Moisture Barrier Cream", brand:"Pyunkang Yul", ingredients:["시어버터","판테놀"], price:20, skinType:["건성","민감성","정상"], concerns:["건조함/각질","톤/붉은기"], clean:true},
+    {name:"Oat-in Calming Gel Cream", brand:"Purito Seoul", ingredients:["귀리","판테놀"], price:22, skinType:["민감성","트러블성","복합성"], concerns:["톤/붉은기","유수분밸런스"], clean:true},
+    {name:"Dynasty Cream", brand:"Beauty of Joseon", ingredients:["쌀뜨물","인삼"], price:20, skinType:["건성","정상","복합성"], concerns:["주름/탄력","건조함/각질"], clean:true},
   ],
   suncare: [
-    {name:"Daily Sunscreen SPF50+", brand:"Beauty of Joseon", ingredients:["쌀뜨물"], price:17, skinType:["건성","정상","복합성"], concerns:["톤/붉은기","건조함/각질"]},
-    {name:"Birch Juice Moisturizing Sun Serum SPF50+", brand:"SKIN1004", ingredients:["센텔라"], price:18, skinType:["트러블성","민감성"], concerns:["트러블","톤/붉은기"]},
+    {name:"Daily Sunscreen SPF50+", brand:"Beauty of Joseon", ingredients:["쌀뜨물"], price:17, skinType:["건성","정상","복합성"], concerns:["톤/붉은기","건조함/각질"], clean:true},
+    {name:"Birch Juice Moisturizing Sun Serum SPF50+", brand:"SKIN1004", ingredients:["센텔라"], price:18, skinType:["트러블성","민감성"], concerns:["트러블","톤/붉은기"], clean:true},
     {name:"Aqua Soothing Sunscreen SPF50+", brand:"Anua", ingredients:["병풀"], price:16, skinType:["민감성","건성"], concerns:["톤/붉은기","건조함/각질"]},
     {name:"Daily UV Defense Sunscreen SPF50+", brand:"Round Lab", ingredients:["센텔라"], price:15, skinType:["민감성","건성","정상"], concerns:["톤/붉은기"]},
     {name:"No Sebum Sun Gel SPF50+", brand:"Innisfree", ingredients:["녹차"], price:12, skinType:["지성","복합성","트러블성"], concerns:["유수분밸런스","모공"]},
-    {name:"Calming Sun Cream SPF50+", brand:"I'm From", ingredients:["약쑥"], price:22, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"]},
+    {name:"Calming Sun Cream SPF50+", brand:"I'm From", ingredients:["약쑥"], price:22, skinType:["민감성","트러블성"], concerns:["트러블","톤/붉은기"], clean:true},
     {name:"Collagen Glow Sun Cream SPF50+", brand:"Torriden", ingredients:["콜라겐"], price:20, skinType:["건성","정상"], concerns:["주름/탄력","건조함/각질"]},
     {name:"Niacinamide Pore Sun Stick SPF50+", brand:"Round Lab", ingredients:["나이아신아마이드"], price:14, skinType:["지성","복합성"], concerns:["모공","유수분밸런스"]},
     {name:"Vitamin Brightening Sunscreen SPF50+", brand:"COSRX", ingredients:["비타민C"], price:19, skinType:["복합성","정상","지성"], concerns:["색소침착","톤/붉은기"]},
-    {name:"Snail Mucin Sun Serum SPF50+", brand:"COSRX", ingredients:["달팽이점액"], price:21, skinType:["건성","트러블성","민감성"], concerns:["건조함/각질","트러블"]}
+    {name:"Snail Mucin Sun Serum SPF50+", brand:"COSRX", ingredients:["달팽이점액"], price:21, skinType:["건성","트러블성","민감성"], concerns:["건조함/각질","트러블"]},
+    {name:"Birch Juice Moisturizing Sunscreen SPF50+", brand:"Round Lab", ingredients:["판테놀"], price:17, skinType:["건성","정상","민감성"], concerns:["건조함/각질","톤/붉은기"], clean:true},
+    {name:"Daily Soft Touch Sunscreen SPF50+", brand:"Purito Seoul", ingredients:["센텔라"], price:16, skinType:["민감성","복합성","정상"], concerns:["톤/붉은기","유수분밸런스"], clean:true},
+    {name:"Air Fit UV Defense Sun Cream SPF50+", brand:"Benton", ingredients:["알로에"], price:18, skinType:["복합성","지성","정상"], concerns:["유수분밸런스","모공"], clean:true},
   ]
 };
 
@@ -273,7 +289,8 @@ function filterCandidates(category, userData, topN) {
   candidates = candidates.map(p => {
     const concernScore = p.concerns.filter(c => userData.concerns.includes(c)).length;
     const prefScore = p.ingredients.filter(ing => userData.pref.includes(ing)).length;
-    return { ...p, score: concernScore * 2 + prefScore };
+    const cleanBonus = (userData.pref.includes("자연·클린 우선") && p.clean) ? 4 : 0;
+           return { ...p, score: concernScore * 2 + prefScore + cleanBonus };
   });
   // shuffle first so ties come out in random order, then stable-sort by score descending
   for (let i = candidates.length - 1; i > 0; i--) {
@@ -431,6 +448,7 @@ document.getElementById("analyzeBtn").onclick = async () => {
 };
 
 const ingredientInfo = {
+  "자연·클린 우선": "자연·클린 우선: 식물 유래 성분 위주, 향료·알코올 등 자극 성분이 적은 제품을 먼저 보여줘요.",
   "히알루론산": "피부 속 수분을 끌어당겨 붙잡아주는 보습 성분.",
   "나이아신아마이드": "모공 축소, 피지 조절, 미백에 두루 쓰이는 순한 만능 성분.",
   "센텔라": "병풀 추출. 진정·재생 효과.",
@@ -444,6 +462,7 @@ const ingredientInfo = {
 
 const ingredientInfoFull = Object.assign({}, ingredientInfo, {
   "티트리": "피지 조절과 트러블 진정에 도움.",
+  "녹두": "순한 세정과 진정.", "흑미": "항산화와 보습.", "알로에": "수분 공급과 진정.", "귀리": "민감 피부 진정과 장벽 보호.", "인삼": "탄력과 영양 공급.",
   "시어버터": "깊은 보습과 피부 장벽 강화.",
   "쌀뜨물": "피부 결 정돈과 톤 개선에 도움.",
   "판테놀": "자극 진정과 피부 장벽 회복.",
@@ -458,8 +477,8 @@ const ingredientInfoFull = Object.assign({}, ingredientInfo, {
 });
 
 const prefState = makePillGroup(document.getElementById("prefGrid"), [
-  {label:"히알루론산"},{label:"나이아신아마이드"},{label:"센텔라"},{label:"레티놀"},{label:"비타민C"}
-], {multi:true, default:[], onSelect:(it)=>{ document.getElementById("prefInfo").textContent = t(ingredientInfo[it.label]); }});
+  {label:"자연·클린 우선"},{label:"히알루론산"},{label:"나이아신아마이드"},{label:"센텔라"},{label:"레티놀"},{label:"비타민C"}
+], {multi:true, default:["자연·클린 우선"], onSelect:(it)=>{ document.getElementById("prefInfo").textContent = t(ingredientInfo[it.label]); }});
 
 const avoidState = makePillGroup(document.getElementById("avoidGrid"), [
   {label:"없음"},{label:"향료"},{label:"알코올"},{label:"실리콘"}
@@ -571,6 +590,7 @@ document.getElementById("nextBtn").onclick = () => {
       if (idx === 0) {
         html += '<p style="font-size:11px;color:#993556;font-weight:700;margin:0 0 4px;">★ ' + t("베스트 매치") + '</p>';
       }
+      if (match.clean) html += '<p style="font-size:11px;color:#2a7d4f;font-weight:700;margin:0 0 2px;">🌿 ' + t("자연·클린") + '</p>';
       html += '<p style="font-size:12px;color:#666;margin:0;">$' + match.price + '</p>';
       html += '<p style="font-size:14px;font-weight:600;margin:6px 0 2px;">' + match.brand + ' — ' + match.name + '</p>';
       html += '<p style="font-size:12px;color:#666;margin:0 0 6px;">';
