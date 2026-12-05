@@ -141,7 +141,7 @@ const dict = {
   "시어버터": "Shea Butter", "쌀뜨물": "Rice Water", "판테놀": "Panthenol", "화산송이": "Volcanic Clay",
   "콜라겐": "Collagen", "약쑥": "Mugwort", "살리실산": "Salicylic Acid", "녹차": "Green Tea",
   "쌀겨": "Rice Bran", "달팽이점액": "Snail Mucin", "갈락토미세스": "Galactomyces", "펩타이드": "Peptide",
-  "티트리": "Tea Tree", "병풀": "Centella", "녹두": "Mung Bean", "흑미": "Black Rice", "알로에": "Aloe", "귀리": "Oat", "인삼": "Ginseng", "자연·클린 우선": "Prefer Natural/Clean", "자연·클린": "Natural/Clean", "자연·클린 우선: 식물 유래 성분 위주, 향료·알코올 등 자극 성분이 적은 제품을 먼저 보여줘요.": "Shows plant-based, low-irritant formulas (fewer fragrance/alcohol additives) first.",
+  "티트리": "Tea Tree", "병풀": "Centella", "진정과 피부 재생에 도움.": "Soothes and supports skin repair.", "녹두": "Mung Bean", "흑미": "Black Rice", "알로에": "Aloe", "귀리": "Oat", "인삼": "Ginseng", "자연·클린 우선": "Prefer Natural/Clean", "자연·클린": "Natural/Clean", "자연·클린 우선: 식물 유래 성분 위주, 향료·알코올 등 자극 성분이 적은 제품을 먼저 보여줘요.": "Shows plant-based, low-irritant formulas (fewer fragrance/alcohol additives) first.",
   "피부 속 수분을 끌어당겨 붙잡아주는 보습 성분.": "A hydrating ingredient that draws in and holds moisture.",
   "모공 축소, 피지 조절, 미백에 두루 쓰이는 순한 만능 성분.": "A gentle, versatile ingredient for pore care, oil control, and brightening.",
   "병풀 추출. 진정·재생 효과.": "Centella asiatica extract. Soothing and skin-renewing.",
@@ -462,6 +462,7 @@ const ingredientInfo = {
 
 const ingredientInfoFull = Object.assign({}, ingredientInfo, {
   "티트리": "피지 조절과 트러블 진정에 도움.",
+  "병풀": "진정과 피부 재생에 도움.",
   "녹두": "순한 세정과 진정.", "흑미": "항산화와 보습.", "알로에": "수분 공급과 진정.", "귀리": "민감 피부 진정과 장벽 보호.", "인삼": "탄력과 영양 공급.",
   "시어버터": "깊은 보습과 피부 장벽 강화.",
   "쌀뜨물": "피부 결 정돈과 톤 개선에 도움.",
@@ -594,7 +595,7 @@ document.getElementById("nextBtn").onclick = () => {
       html += '<p style="font-size:12px;color:#666;margin:0;">$' + match.price + '</p>';
       html += '<p style="font-size:14px;font-weight:600;margin:6px 0 2px;">' + match.brand + ' — ' + match.name + '</p>';
       html += '<p style="font-size:12px;color:#666;margin:0 0 6px;">';
-      html += match.ingredients.map(i => '<b>' + t(i) + '</b> — ' + t(ingredientInfoFull[i] || "")).join(" / ");
+      html += match.ingredients.map(i => '<b>' + t(i) + '</b>' + (ingredientInfoFull[i] ? ' — ' + t(ingredientInfoFull[i]) : '')).join("<br>");
       html += '</p>';
       if (matchedSkin.length) {
         html += '<p style="font-size:11px;color:#2a7d4f;margin:0 0 2px;">✓ ' + t("맞는 피부타입") + ': ' + matchedSkin.map(s => t(s)).join(", ") + '</p>';
